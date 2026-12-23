@@ -1,6 +1,6 @@
 ROM = zankon.nes
 all: $(ROM)
-build/data.inc build/chr.bin: tools/art.py
+build/data.inc build/chr.bin: tools/art.py tools/portraits.py tools/stages.py
 	python3 tools/art.py
 $(ROM): src/main.s src/sound.s src/ai.s src/nes.cfg build/data.inc
 	mkdir -p build

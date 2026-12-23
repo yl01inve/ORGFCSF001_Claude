@@ -22,6 +22,20 @@ for (const [n, name] of [[0, '1P vs CPU'], [1, '1P vs 2P'], [2, 'CPU vs CPU']]) 
   e.tap('start'); e.run(130); e.set('pwins', 1); e.set('hp', 0, 1); e.run(300); e.tap('start'); e.run(20);
   ok(e.get('gstate') === 1, 'match end returns to the select screen');
 }
+{ // the message text (row 8) must be visible on every stage, at every point of the palette effects
+  const bad = [];
+  for (let c = 0; c < 4; c++) {
+    const e = start(1, (c + 1) % 4, c);
+    for (let i = 0; i < 260; i++) { e.run(); const v = e.nes.ppu.vramMem[0x3F07]; if (v === 0x0F) { bad.push(c); break; } }
+  }
+  ok(bad.length === 0, `message colour is never black (bad stages: [${bad}])`);
+}
+{ // a knockout announces K.O. (the HUD redraw must not clobber the message id)
+  const e = start(1); e.set('hp', 0, 1); e.run(8);
+  const rev = {}; for (const m of fs.readFileSync(path.join(__dirname, '../build/charmap.inc'), 'utf8').matchAll(/charmap (\d+), (\d+)/g)) rev[m[2]] = String.fromCharCode(+m[1]);
+  let text = ''; for (let i = 0; i < 16; i++) text += rev[e.nes.ppu.vramMem[0x2108 + i]] || '?';
+  ok(text.trim() === 'K.O. !', `knockout banner "${text.trim()}"`);
+}
 // every player move, in 2P mode so the opponent is passive
 function move(name, inputs, gap, check) {
   const e = start(1); e.set('px', 100); e.set('px', 100 + gap, 1);

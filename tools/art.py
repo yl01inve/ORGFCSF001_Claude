@@ -2,6 +2,8 @@
 """Generate CHR-ROM (8KB) and data tables for the game. All art is original and procedural."""
 import math, random, pathlib
 from PIL import Image, ImageDraw, ImageFont
+from portraits import PORTRAITS
+from stages import stage_image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / 'build'; BUILD.mkdir(exist_ok=True)
@@ -180,22 +182,70 @@ def weapon(kind, hand, ang):
 
 # heads 16x16 : . empty  k outline/hair  c cloth  s skin
 HEADS = {
-'hayato': ["....kk..........","...kkkk.........","....kkkkkk......","...kkkkkkkkk....",
-           "..kkkkkkkkkkk...","..kkccccccccck..",".ck.kkssssssk...","cc..kkssksskk...",
-           "c...kkssksssk...","....kkssssssk...","....kkssssskk...",".....kssskksk...",
-           "......ksssssk...",".......kkkkk....",".......kssk.....","................"],
-'shizuka':["................",".....kkkkk......","...cckkkkkkk....","..cccckkkkkkk...",
-           "...cckkkkkkkk...","..kkckkkssskk...","..kkkkksssssk...",".kkkkkssksskk...",
-           ".kkkkkssksssk...",".kkkkkssssssk...","kkkkkksssscsk...","kkkkk.kssssk....",
-           "kkkk...kkkk.....","kkk....kssk.....",".kk.............","................"],
-'kage':   ["................","......kkkk......","....kkcccckk....","...kcccccccck...",
-           "..kcccccccccck..","..kcccsssssssk..","..kccsssksskk...","..kccssskssk....",
-           "..kcccccccccck..",".ccccccccccck...","cccccccccccck...","cc..kcccccck....",
-           "c....kkccck.....",".......kkk......",".......kcck.....","................"],
-'gouki':  [".....kkkkkk.....","...kksssssskk...","..kssssssssssk..","..kccccccccccck.",
-           ".ksssssssssssk..",".ksskssskkkskk..",".kksssssskssk...",".kkssssskkssk...",
-           "..kkssssssssk...","..kkkkkksskkk...","..kkkkkkkkkkkk..","...kkkkkkkkkk...",
-           "....kkkkkkkk....",".....kkkkkk.....","......kkkk......","................"],
+'hayato': [".....kkk........",
+           "...kkccckk......",
+           "..kcck.ccckk....",
+           ".kcck.kccccckk..",
+           ".kck.kcccccccck.",
+           ".kk.kkkkkkkkkkk.",
+           "kck.ccccsccscck.",
+           "kk.k.kkksskkksk.",
+           "k....kksskkssk..",
+           "k....kkssskssss.",
+           ".....kssssssssk.",
+           "......ksssskkk..",
+           ".......ksssssk..",
+           "........kkkkk...",
+           ".......kssk.....",
+           "................"],
+'shizuka':["......kkkkk.....",
+           "....kkccccckk...",
+           "..sskccccccccck.",
+           ".sssscccccccccck",
+           "..sskcccccccccck",
+           "..kccccccscccsk.",
+           "..kcccksssssssk.",
+           ".kccccksskksskk.",
+           ".kccccksssksssss",
+           ".kccccksssssssk.",
+           ".kccc.kksssssk..",
+           "kccc..kkksssk...",
+           "kcck...kkkkk....",
+           "kck....kssk.....",
+           "kk..............",
+           "................"],
+'kage':   [".......kkkk.....",
+           ".....kkcccckk...",
+           "....kcccccccck..",
+           "...kcccccccccck.",
+           "...kcckkkkkkkkk.",
+           "..kccksssssssk..",
+           "..kccskkksskkk..",
+           "..kccsskkssskk..",
+           "..kccksssssssk..",
+           ".kccccccccccck..",
+           "cckccccccccck...",
+           "cc.kkccccckk....",
+           "c....kccccck....",
+           "c.....kkkkk.....",
+           ".......kcck.....",
+           "................"],
+'gouki':  ["....c.cccc......",
+           "..cccccccccc....",
+           ".cccckkkkkccc...",
+           "cccckssssssskc..",
+           ".cckssssssssssk.",
+           "ccckskkkssskkkk.",
+           ".cckssskkskkssk.",
+           "cccksskkssskksk.",
+           ".cccksssssssssk.",
+           "ccckkssssssskk..",
+           ".cckkkkkkkkkkkk.",
+           "cc.kkkssssskkk..",
+           "c..kkkkkkkkkkk..",
+           "....kkkkkkkkk...",
+           "......kkkkk.....",
+           "................"],
 }
 def head_tiles(rows):
     cm = {'.': 0, 'k': 1, 'c': 2, 's': 3}
@@ -290,17 +340,16 @@ glyphs = {
 'C':"01110 10001 10000 10000 10000 10001 01110",'D':"11100 10010 10001 10001 10001 10010 11100",
 'E':"11111 10000 10000 11110 10000 10000 11111",'F':"11111 10000 10000 11110 10000 10000 10000",
 'G':"01110 10001 10000 10111 10001 10001 01111",'H':"10001 10001 10001 11111 10001 10001 10001",
-'I':"01110 00100 00100 00100 00100 00100 01110",'J':"00111 00010 00010 00010 00010 10010 01100",
+'I':"01110 00100 00100 00100 00100 00100 01110",
 'K':"10001 10010 10100 11000 10100 10010 10001",'L':"10000 10000 10000 10000 10000 10000 11111",
 'M':"10001 11011 10101 10101 10001 10001 10001",'N':"10001 10001 11001 10101 10011 10001 10001",
 'O':"01110 10001 10001 10001 10001 10001 01110",'P':"11110 10001 10001 11110 10000 10000 10000",
 'R':"11110 10001 10001 11110 10100 10010 10001",'S':"01111 10000 10000 01110 00001 00001 11110",
 'T':"11111 00100 00100 00100 00100 00100 00100",'U':"10001 10001 10001 10001 10001 10001 01110",
 'V':"10001 10001 10001 10001 10001 01010 00100",'W':"10001 10001 10001 10101 10101 10101 01010",
-'X':"10001 10001 01010 00100 01010 10001 10001",'Y':"10001 10001 01010 00100 00100 00100 00100",
+'Y':"10001 10001 01010 00100 00100 00100 00100",
 'Z':"11111 00001 00010 00100 01000 10000 11111",'.':"00000 00000 00000 00000 00000 01100 01100",
 '!':"00100 00100 00100 00100 00100 00000 00100",'-':"00000 00000 00000 11111 00000 00000 00000",
-'>':"01000 00100 00010 00001 00010 00100 01000",'<':"00010 00100 01000 10000 01000 00100 00010",
 }
 for ch, g in glyphs.items():
     t = [0]*64
@@ -364,97 +413,40 @@ for i, ch in enumerate('斬魂'):
 for k, t in enumerate(tiles_of(logo, 128, 64)): title[3+k//16][8+k % 16] = bg.add(t)[0]
 title_attr = attrs(lambda bx, by: 0)
 
-# ---------------------------------------------------------------- portraits 48x56
-# colours: 0 black (hair/ink), 1 the fighter's cloth, 2 skin, 3 white
-def portrait(who):
-    im = Image.new('L', (48, 56), 0); d = ImageDraw.Draw(im)
-    def poly(c, *p): d.polygon(p, fill=c)
-    def line(c, *p, w=1): d.line(p, fill=c, width=w)
-    if who == 0:      # HAYATO: young swordsman, high ponytail, headband, blade on shoulder
-        d.ellipse((3, -5, 45, 37), fill=1)                  # rising-sun disc: lets the black hair read
-        for k in range(0, 48, 12): line(1, (k, 55), (k+16, 38), w=3)
-        line(0, (2, 50), (46, 6), w=6); line(3, (3, 49), (46, 6), w=3)
-        poly(0, (13, 14), (4, 2), (16, 6), (24, 3), (36, 9), (39, 22), (36, 30), (12, 30))
-        poly(0, (14, 12), (0, 14), (6, 20), (2, 30), (13, 22))
-        poly(2, (15, 18), (35, 18), (34, 32), (26, 41), (17, 33))
-        poly(2, (21, 36), (30, 36), (30, 45), (21, 45))
-        poly(3, (13, 16), (37, 16), (37, 20), (13, 20)); poly(3, (13, 18), (2, 25), (5, 27), (15, 21))
-        poly(0, (14, 14), (24, 14), (19, 17), (17, 24)); poly(0, (26, 14), (37, 14), (36, 25), (32, 17))
-        line(0, (18, 23), (23, 25), w=2); line(0, (33, 23), (28, 25), w=2)
-        d.rectangle((20, 26, 22, 27), fill=0); d.rectangle((29, 26, 31, 27), fill=0)
-        line(0, (26, 27), (25, 31), (27, 31)); line(0, (22, 35), (29, 34))
-        poly(1, (2, 56), (8, 43), (20, 40), (25, 48), (31, 40), (42, 43), (48, 56))
-        line(0, (8, 43), (20, 40), (25, 49), (31, 40), (42, 43)); line(3, (21, 42), (25, 50), (30, 42), w=2)
-    elif who == 1:    # SHIZUKA: calm naginata maiden, long straight hair, flower pin
-        d.ellipse((4, -4, 44, 36), fill=1)
-        line(0, (40, 56), (40, 14), w=4); line(3, (40, 55), (40, 15))
-        poly(3, (38, 15), (38, 5), (44, 0), (43, 10), (41, 15))
-        poly(0, (12, 12), (18, 5), (29, 5), (36, 13), (38, 56), (8, 56), (10, 30))
-        poly(2, (16, 17), (31, 17), (31, 29), (24, 39), (16, 30))
-        poly(2, (21, 35), (27, 35), (27, 44), (21, 44))
-        poly(0, (14, 13), (24, 11), (32, 13), (33, 22), (30, 19), (19, 20), (15, 28))
-        line(0, (18, 24), (22, 23), w=2); line(0, (27, 23), (30, 24), w=2)
-        line(0, (19, 26), (21, 26)); line(0, (28, 26), (29, 26))
-        line(0, (24, 26), (23, 30)); line(1, (22, 34), (26, 34), w=2)
-        for x, y in ((12, 13), (9, 16), (15, 16), (12, 19)): d.ellipse((x-2, y-2, x+2, y+2), fill=3)
-        d.point((12, 16), fill=1)
-        poly(3, (10, 56), (15, 43), (21, 41), (24, 47), (27, 41), (33, 43), (37, 56))
-        poly(1, (10, 56), (14, 46), (24, 54), (34, 46), (37, 56)); line(0, (20, 42), (24, 49), (28, 42))
-    elif who == 2:    # KAGE: masked ninja, sharp eyes, scarf, reverse-grip short blade
-        d.ellipse((24, 0, 50, 26), fill=3); d.ellipse((31, -4, 56, 20), fill=0)
-        poly(1, (22, 44), (0, 24), (2, 36), (10, 46))
-        poly(0, (9, 56), (12, 18), (19, 8), (30, 7), (37, 17), (40, 56))
-        poly(1, (13, 20), (19, 10), (30, 9), (36, 19), (37, 40), (25, 47), (12, 40))
-        poly(2, (14, 21), (35, 21), (34, 29), (15, 29))
-        poly(1, (21, 21), (28, 21), (24, 25))
-        line(0, (15, 22), (22, 26), w=2); line(0, (34, 22), (27, 26), w=2)
-        line(3, (17, 26), (21, 27), w=2); line(3, (28, 27), (32, 26), w=2)
-        d.point((20, 27), fill=0); d.point((29, 27), fill=0)
-        line(0, (13, 30), (25, 34), (36, 30)); line(0, (16, 37), (25, 41), (34, 37))
-        poly(0, (13, 15), (36, 14), (36, 18), (13, 19)); poly(3, (20, 14), (29, 14), (29, 18), (20, 18))
-        poly(1, (4, 56), (10, 46), (24, 50), (40, 45), (46, 56))
-        line(0, (10, 46), (24, 50), (40, 45), w=2)
-        line(3, (2, 40), (20, 53), w=3); line(0, (17, 55), (23, 49), w=3)
-        d.ellipse((18, 49, 27, 56), fill=2)
-    else:             # GOUKI: bald giant, scar, huge beard, beads, roaring
-        for x, y in ((0, 6), (0, 26), (8, -2), (40, -2), (48, 12), (48, 32)):
-            poly(1, (24, 24), (x, y), (x+8, y+2) if y < 0 else (x, y+9))
-        poly(0, (31, 40), (43, 2), (48, 4), (40, 42)); line(3, (44, 4), (36, 38), w=2)
-        d.ellipse((11, 3, 37, 33), fill=2)
-        d.ellipse((8, 18, 13, 27), fill=2); d.ellipse((35, 18, 40, 27), fill=2)
-        line(0, (15, 7), (21, 5)); poly(3, (12, 13), (36, 13), (37, 16), (11, 16))
-        poly(0, (13, 17), (23, 21), (22, 23), (13, 21)); poly(0, (35, 17), (25, 21), (26, 23), (35, 21))
-        d.rectangle((16, 23, 20, 24), fill=3); d.rectangle((28, 23, 32, 24), fill=3)
-        d.point((19, 23), fill=0); d.point((29, 23), fill=0)
-        line(0, (30, 9), (27, 19)); line(0, (30, 27), (33, 24))
-        poly(0, (10, 25), (19, 30), (24, 27), (29, 30), (38, 25), (40, 40), (32, 50), (24, 46), (16, 50), (8, 40))
-        d.ellipse((17, 32, 31, 42), fill=1); d.rectangle((19, 32, 29, 34), fill=3); d.rectangle((20, 40, 28, 41), fill=3)
-        poly(2, (0, 56), (3, 43), (11, 39), (16, 50), (24, 46), (32, 50), (37, 39), (45, 43), (48, 56))
-        for x, y in ((8, 42), (11, 47), (16, 51), (24, 53), (32, 51), (37, 47), (40, 42)):
-            d.ellipse((x-3, y-3, x+3, y+3), fill=1, outline=0)
-    d.rectangle((0, 0, 47, 55), outline=3)
-    return im
-
 # ---------------------------------------------------------------- select screen
-PX, PY = (8, 18), (4, 14)                                  # tile columns / rows of the 2x2 grid
-HEADING = "SELECT FIGHTER"
-select = text_screen([(2, HEADING)])
-# the heading is above the split, so its glyphs must also exist in the sprite table
-select[2] = [spr.raw(bg.tiles[n]) if n else 0 for n in select[2]]
+PX, PY = (6, 18), (4, 14)                                  # tile columns / rows of the 2x2 grid
+select = text_screen([])
 NAMES = ('HAYATO', 'SHIZUKA', 'KAGE', 'GOUKI')
+cells = [tiles_of(PORTRAITS[who](), 56, 56) for who in range(4)]
+# The top pair lives in the sprite table. If it overflows, merge the most similar portrait tiles.
+top = list(dict.fromkeys(t for c in cells[:2] for t in c if spr.map.get(t, (0, 1))[1] != 0))
+reserve = 3                                    # cursor corner and the two player numbers
+swap = {}
+while len(spr.tiles) + len(top) + reserve > 256:
+    # top[j] gets replaced by top[i]; lighting up a black pixel shows as a speck, so it costs much more
+    d, i, j = min((sum((x != y) + 20*(x != 0 and y == 0) for x, y in zip(a, b)), i, j)
+                  for i, a in enumerate(top) for j, b in enumerate(top) if i != j)
+    print('merged a portrait tile, cost', d)
+    drop = top.pop(j)
+    swap = {k: (top[i] if v == drop else v) for k, v in swap.items()}; swap[drop] = top[i]
+low = {}
+for t in (t for c in cells[2:] for t in c):
+    if t in bg.map or t in low: continue
+    near = next((u for u in low.values() if sum(a != b for a, b in zip(t, u)) <= 2
+                 and not any(a and not b for a, b in zip(u, t))), None)
+    low[t] = near if near is not None else t
 for who in range(4):
     col, row = PX[who % 2], PY[who//2]
-    for k, t in enumerate(tiles_of(portrait(who), 48, 56)):
-        # top pair lives in the sprite table (shown before the split), bottom pair in the background table
-        select[row+k//6][col+k % 6] = spr.raw(t) if who < 2 else bg.add(t)[0]
+    for k, t in enumerate(cells[who]):
+        select[row+k//7][col+k % 7] = spr.raw(swap.get(t, t)) if who < 2 else bg.add(low.get(t, t))[0]
     y = 12 if who < 2 else 22
-    for i, ch in enumerate(NAMES[who]): select[y][col+(6-len(NAMES[who])+1)//2+i] = FONT[ch]
+    for i, ch in enumerate(NAMES[who]): select[y][col+(7-len(NAMES[who])+1)//2+i] = FONT[ch]
 select[11] = [1]*32
-for i, ch in enumerate("B - BACK"): select[28][12+i] = FONT[ch]
+for i, ch in enumerate("B - BACK"): select[27][12+i] = FONT[ch]
 def sel_pal(bx, by):
     for who in range(4):
         x, y = PX[who % 2]//2, PY[who//2]//2
-        if x <= bx < x+3 and y <= by < y+4: return who
+        if x <= bx < x+4 and y <= by < y+4: return who
     return 0
 select_attr = attrs(sel_pal)
 
@@ -462,88 +454,7 @@ select_attr = attrs(sel_pal)
 CORNER = spr.add([3 if (x < 2 or y < 2) else 0 for y in range(8) for x in range(8)])[0]
 DIGITS = [spr.add([3 if v else 0 for v in bg.tiles[FONT[c]]])[0] for c in '12']
 
-# ---------------------------------------------------------------- one stage per fighter
-# Shapes sit on a 4px grid so that tiles repeat: four stages have to share one 256-tile table.
-def stage_image(who):
-    im = Image.new('L', (256, 240), 0); d = ImageDraw.Draw(im)
-    def box(c, x0, y0, x1, y1): d.rectangle((x0, y0, x1-1, y1-1), fill=c)
-    def pattern(x0, y0, x1, y1, rows):
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                ch = rows[y % 8][x % 8]
-                if ch != '.': im.putpixel((x, y), int(ch))
-    def disc(c, cx, cy, r):
-        for y in range(cy-r, cy+r, 4):
-            for x in range(cx-r, cx+r, 4):
-                if (x+2-cx)**2 + (y+2-cy)**2 <= r*r: box(c, x, y, x+4, y+4)
-    def peak(c, cx, top, bottom, slope):          # slope = horizontal pixels per 8px of height
-        for k, y in enumerate(range(top, bottom, 8)):
-            w = 8 + k*slope
-            for j in range(8):
-                e = j*slope//8
-                box(c, cx-w-e, y+j, cx+w+e, y+j+1)
-    if who == 0:      # HAYATO - Fuji at sunrise under cherry blossoms
-        box(2, 0, 56, 256, 176)
-        disc(3, 192, 96, 32)
-        peak(1, 128, 96, 176, 16)
-        peak(3, 128, 96, 112, 16)                        # snow cap follows the slopes
-        for x in (104, 128, 144): box(3, x, 112, x+8, 120)
-        blossom = ['..33....', '.3333...', '.3113.33', '..33.333', '.....311', '33....33', '333.....', '.3......']
-        for x0, x1, y1 in ((0, 80, 72), (0, 48, 88), (0, 24, 104), (216, 256, 72)):
-            pattern(x0, 48, x1, y1, blossom)
-        box(1, 8, 72, 16, 176); box(1, 16, 104, 32, 112)
-    elif who == 1:    # SHIZUKA - temple gate among autumn maples
-        leaf = ['...2....', '2..2..2.', '.22222..', '..222...', '.22222.3', '...2..33', '.....333', '......3.']
-        pattern(0, 48, 256, 88, leaf)
-        for x in (0, 208): pattern(x, 88, x+48, 128, leaf)
-        for y, w in ((96, 64), (128, 80)):
-            box(2, 128-w, y, 128+w, y+8); box(1, 128-w+8, y+8, 128+w-8, y+16)
-            box(3, 128-w-8, y-4, 128-w, y); box(3, 128+w, y-4, 128+w+8, y)
-        for x in (72, 104, 144, 176): box(1, x, 112, x+8, 128); box(1, x, 144, x+8, 176)
-        for x in (24, 224):
-            box(1, x, 144, x+8, 176); box(2, x-8, 128, x+16, 144); box(3, x, 132, x+8, 140)
-    elif who == 2:    # KAGE - bamboo grove under a crescent moon
-        disc(3, 128, 96, 28); disc(0, 144, 88, 28)
-        stalk = ['11222100'] * 8
-        for x in (8, 32, 64, 184, 216, 240):
-            pattern(x, 48, x+8, 176, stalk)
-            for y in range(64 + x % 32, 176, 40): box(0, x, y, x+8, y+2); box(2, x-2, y+2, x+10, y+4)
-        for x in (48, 88, 160, 200):
-            for y in range(48, 176, 8): box(1, x, y, x+4, y+8)
-        frond = ['........', '22......', '.222....', '..2222..', '....222.', '......2.', '........', '........']
-        pattern(0, 48, 256, 64, frond)
-    else:             # GOUKI - crags in a thunderstorm
-        cloud = ['11111111', '11111111', '11111111', '11111111', '.111111.', '..1111..', '........', '........']
-        box(1, 0, 48, 256, 64); pattern(0, 64, 256, 72, cloud)
-        peak(1, 40, 104, 176, 8); peak(1, 216, 88, 176, 8); peak(2, 128, 128, 176, 16)
-        for x, y in ((136, 72), (128, 80), (120, 88), (128, 96), (120, 104), (112, 112)):
-            box(3, x, y, x+8, y+8)
-        rain = ['......1.', '.....1..', '....1...', '........', '........', '........', '........', '........']
-        pattern(64, 80, 104, 120, rain); pattern(152, 72, 184, 120, rain)
-    # railing / foreground edge (palette 2) and ground (palette 3)
-    box(0, 0, 176, 256, 192); box(2, 0, 192, 256, 240)
-    if who == 0:
-        box(2, 0, 176, 256, 184); box(3, 0, 176, 256, 177)
-        for x in range(8, 256, 32): box(2, x, 184, x+8, 192)
-        for y in range(192, 240, 16): box(1, 0, y, 256, y+1)
-        for x in range(0, 256, 64): box(1, x, 192, x+1, 240)
-    elif who == 1:
-        for x in range(0, 256, 32): box(1, x+8, 176, x+24, 192); box(3, x+8, 176, x+24, 178)
-        for y in range(192, 240, 16):
-            box(1, 0, y, 256, y+1)
-            for x in range((y//16 % 2)*16, 256, 32): box(1, x, y, x+1, y+16)
-    elif who == 2:
-        grass = ['...2....', '...2..2.', '.2.2..2.', '.2.22.2.', '22222222', '22222222', '22222222', '22222222']
-        pattern(0, 184, 256, 192, grass)
-        for y in range(200, 240, 16):
-            for x in range((y//16 % 2)*32, 256, 64): box(1, x, y, x+16, y+2)
-    else:
-        for x in range(0, 256, 32): box(2, x+8, 184, x+24, 192)
-        for y in range(200, 240, 16):
-            for x in range((y//16 % 2)*24, 256, 48): box(1, x, y, x+16, y+1); box(1, x+16, y+1, x+24, y+2)
-    box(1, 0, 232, 256, 240)
-    return im
-
+# ---------------------------------------------------------------- one stage per fighter (tools/stages.py)
 want = [t for who in range(4) for t in tiles_of(stage_image(who), 256, 240)]
 # stage tiles, merging the closest pairs until they fit
 from collections import Counter
@@ -566,7 +477,7 @@ def resolve(t):
     return bg.add(t)[0]
 ids = [resolve(t) for t in want]
 stages = [[ids[k*960+y*32:k*960+y*32+32] for y in range(30)] for k in range(4)]
-stage_attr = attrs(lambda bx, by: 0 if by < 3 else 1 if by < 11 else 2 if by < 12 else 3)
+stage_attr = attrs(lambda bx, by: 0 if by < 3 else 1 if by < 7 else 2 if by < 11 else 3)
 
 # ---------------------------------------------------------------- DPCM samples
 def dpcm(samples):

@@ -205,6 +205,11 @@ main_loop:
   rti                       ; jump table dispatch
 after_state:
   lda gstate
+  cmp #G_INTRO
+  bcc @nofx
+  jsr stage_fx
+@nofx:
+  lda gstate
   beq :++
   cmp #G_SELECT
   bne :+
@@ -461,11 +466,11 @@ cloth:                     ; A = cloth colour of fighter X
   bne :+
   lda #$14                 ; mirror match: second player in purple
 : rts
-bg_pals:                   ; one set per stage: HUD, sky/scenery, railing, ground
-  .byte $0F,$30,$16,$27, $0F,$07,$16,$37, $0F,$07,$17,$27, $0F,$07,$17,$27   ; HAYATO: sunrise
-  .byte $0F,$30,$16,$27, $0F,$07,$16,$27, $0F,$06,$16,$37, $0F,$2D,$00,$10   ; SHIZUKA: maples
-  .byte $0F,$30,$16,$27, $0F,$0B,$1B,$38, $0F,$0B,$09,$19, $0F,$0B,$08,$18   ; KAGE: bamboo
-  .byte $0F,$30,$16,$27, $0F,$04,$13,$30, $0F,$07,$2D,$00, $0F,$07,$2D,$00   ; GOUKI: storm
+bg_pals:                   ; one set per stage: HUD, sky, middle, ground
+  .byte $0F,$30,$16,$27, $0F,$07,$16,$37, $0F,$07,$16,$37, $0F,$07,$17,$27   ; HAYATO: sunset
+  .byte $0F,$30,$16,$27, $0F,$06,$16,$27, $0F,$07,$16,$37, $0F,$2D,$00,$10   ; SHIZUKA: maples
+  .byte $0F,$30,$16,$27, $0F,$09,$1A,$38, $0F,$09,$1A,$2A, $0F,$0B,$09,$19   ; KAGE: bamboo
+  .byte $0F,$30,$16,$27, $0F,$04,$13,$30, $0F,$04,$13,$30, $0F,$0C,$2D,$00   ; GOUKI: storm
 select_pals:               ; one per portrait: ink, cloth, skin, white
   .byte $0F,$12,$36,$30, $0F,$16,$36,$30, $0F,$1A,$36,$30, $0F,$00,$36,$30
 spr_pals:
@@ -615,6 +620,78 @@ goto_select:
   jmp screen_on
 select_cursor_pals:        ; sprite palettes: 1P gold, 2P cyan
   .byte $0F,$0F,$10,$28, $0F,$0F,$10,$2C, $0F,$0F,$10,$30, $0F,$0F,$10,$30
+; Palette animation: costs no CHR tiles. A few bytes of VRAM queue every 4th frame.
+stage_fx:
+  lda frame
+  and #3
+  bne @done
+  lda pchar+1
+  cmp #3
+  beq @storm
+  cmp #1
+  bne @done
+  ldx #0                   ; SHIZUKA: candle light behind the paper windows
+  lda frame
+  and #$6C
+  cmp #$24
+  bne :+
+  inx
+: lda #<candle
+  sta ptr
+  lda #>candle
+  sta ptr+1
+  txa
+  clc
+  adc ptr
+  sta ptr
+  bcc :+
+  inc ptr+1
+: ldy #$0B
+  jmp @one
+@storm:                    ; GOUKI: the bolt is hidden until it strikes, twice every ~4s
+  ldx #0
+  ldy frame
+  cpy #8
+  bcc @flash
+  cpy #16
+  bcc :+
+  cpy #24
+  bcs :+
+@flash:
+  ldx #4
+: stx tmp+3
+  lda #<storm_sky
+  clc
+  adc tmp+3
+  sta ptr
+  lda #>storm_sky
+  adc #0
+  sta ptr+1
+  lda #2                   ; colours 1-2 only: colour 3 is the message text
+  sta tmp
+  lda #$3F
+  ldy #$05
+  jsr vpush
+  lda ptr
+  clc
+  adc #2
+  sta ptr
+  bcc :+
+  inc ptr+1
+: lda #$3F                 ; the crags light up with the sky
+  ldy #$09
+  jmp vpush
+@one:
+  lda #1
+  sta tmp
+  lda #$3F
+  jmp vpush
+@done:
+  rts
+candle:     .byte $37, $27
+storm_sky:  .byte $04, $0F, $04, $13   ; dark: sky 1-2, crags 1-2
+            .byte $14, $30, $14, $23   ; lit
+
 load_stage:                ; the stage belongs to the second fighter (the challenger's opponent)
   lda pchar+1
   asl
@@ -741,7 +818,7 @@ draw_select:
   lda #0
   cpx #0
   beq :+
-  lda #40
+  lda #48
 : sta m_dx
   lda #DIGIT1
   cpx #0
@@ -780,7 +857,7 @@ draw_select:
   dex
   bpl @player
   rts
-corner_dx:   .byte 254, 42, 254, 42
+corner_dx:   .byte 254, 50, 254, 50
 corner_dy:   .byte 254, 254, 50, 50
 corner_attr: .byte $00, $40, $80, $C0
 
@@ -1056,9 +1133,11 @@ st_fight:
 @end:
   lda #0
   sta vlen
-  stx tmp+3
+  txa                      ; queue_hud uses tmp+3, so keep the message id on the stack
+  pha
   jsr queue_hud
-  ldx tmp+3
+  pla
+  tax
   jsr queue_msg
   lda #G_KO
   sta gstate
