@@ -1,3 +1,5 @@
+// Copyright (C) 2026 YuLiangSun
+// SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 // CPU-vs-CPU round robin with varied RNG seeds; prints win rate per character.
 const { boot } = require('./emu');
 const N = +process.argv[2] || 3;

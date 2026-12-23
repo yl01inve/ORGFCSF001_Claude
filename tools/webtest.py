@@ -1,3 +1,5 @@
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 import subprocess, time, pathlib, sys
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent

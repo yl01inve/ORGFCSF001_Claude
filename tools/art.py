@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 """Generate CHR-ROM (8KB) and data tables for the game. All art is original and procedural."""
 import math, random, pathlib
 from PIL import Image, ImageDraw, ImageFont
@@ -401,7 +403,7 @@ def attrs(palfn):
     return out
 
 # ---------------------------------------------------------------- title (logo built from 4x4 blocks: <= 15 tiles)
-title = text_screen([(13, "ZANKON"), (15, "SAMURAI SPIRIT DUEL"), (26, "NROM ONLY - NO MAPPER"), (28, "ORIGINAL HOMEBREW")])
+title = text_screen([(13, "ZANKON"), (15, "SAMURAI SPIRIT DUEL"), (24, "NROM ONLY - NO MAPPER"), (26, "COPYRIGHT 2026 YULIANGSUN"), (28, "LICENSE GPL-3.0")])
 for y, m in ((18, '1P VS CPU'), (20, '1P VS 2P'), (22, 'CPU VS CPU')):
     for i, ch in enumerate(m): title[y][11+i] = FONT[ch]
 font = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc', 64, index=0)

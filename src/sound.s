@@ -1,3 +1,5 @@
+; Copyright (C) 2026 YuLiangSun
+; SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 ; 2A03 only: 2 pulse, triangle, noise, DPCM. No expansion audio.
 .segment "CODE"
 sound_init:

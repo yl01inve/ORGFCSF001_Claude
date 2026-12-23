@@ -1,3 +1,5 @@
+// Copyright (C) 2026 YuLiangSun
+// SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 // Automated checks: header, modes, every move, full matches for all 16 pairings, lag and vblank budget.
 const fs = require('fs'), path = require('path');
 const { boot } = require('./emu');

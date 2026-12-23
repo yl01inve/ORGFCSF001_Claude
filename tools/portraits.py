@@ -1,3 +1,5 @@
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 """Four 56x56 bust portraits. Colours: 0 black, 1 the fighter's colour, 2 skin, 3 white."""
 from PIL import Image, ImageDraw
 K, C, S, W = 0, 1, 2, 3

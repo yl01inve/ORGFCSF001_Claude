@@ -1,3 +1,5 @@
+// Copyright (C) 2026 YuLiangSun
+// SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 // Headless harness around jsnes: run, press buttons, peek RAM, save screenshots.
 const fs = require('fs'), path = require('path'), jsnes = require(path.join(__dirname, '../node_modules/jsnes/src/index.js'));
 const root = path.join(__dirname, '..');

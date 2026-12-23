@@ -1,0 +1,16 @@
+ZANKON
+Copyright (C) 2026 YuLiangSun
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 3, as published by the
+Free Software Foundation. It is distributed WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the LICENSE file for details.
+
+Additional term under section 7(b) of the GPL version 3:
+Redistributions and modified versions must preserve the author attribution
+"Copyright (C) 2026 YuLiangSun" in this file, in the source file headers, on
+the game's title screen and on the web demo page.
+
+Third-party components keep their own licenses:
+- jsnes (docs/demo/jsnes.min.js): Apache-2.0, see docs/demo/jsnes-LICENSE.txt

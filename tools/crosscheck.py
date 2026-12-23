@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 """Second-emulator check with cynes (cycle accurate): boot, idle into attract mode, then play CPU vs CPU."""
 import sys, pathlib
 from cynes import *

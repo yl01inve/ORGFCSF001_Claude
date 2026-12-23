@@ -1,3 +1,5 @@
+// Copyright (C) 2026 YuLiangSun
+// SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 // Parallel balance search: patches the per-character tables in the ROM and plays CPU mirrors of every pairing.
 const fs = require('fs'), path = require('path'), os = require('os');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');

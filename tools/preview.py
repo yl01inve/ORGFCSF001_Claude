@@ -1,3 +1,5 @@
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 import sys, pathlib, runpy
 from PIL import Image
 g = runpy.run_path(str(pathlib.Path(__file__).parent/'art.py'))

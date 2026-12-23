@@ -1,3 +1,5 @@
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 """One stage per fighter from a shared 8x8 kit (floor, roof, pillar, window) plus a few signature tiles.
 Palette bands: y48-111 sky, y112-175 middle, y176-239 ground. Colour 0 is black."""
 import math

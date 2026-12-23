@@ -1,3 +1,5 @@
+; Copyright (C) 2026 YuLiangSun
+; SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 ; CPU opponent. Produces a virtual pad plus (for specials) a move request, under the same rules as a player.
 .segment "CODE"
 ai_think:                  ; X = self, o = other -> A = pad

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 YuLiangSun
+# SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 import sys, glob
 from PIL import Image, ImageDraw
 fs = sys.argv[2:]; cols = 4

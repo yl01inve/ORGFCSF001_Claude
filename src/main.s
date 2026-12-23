@@ -1,3 +1,5 @@
+; Copyright (C) 2026 YuLiangSun
+; SPDX-License-Identifier: GPL-3.0-only (with attribution term, see NOTICE)
 ; ZANKON - original samurai duel for NROM-256 (mapper 0). No mapper, no expansion audio, no PRG-RAM.
 .macpack longbranch
 .include "charmap.inc"

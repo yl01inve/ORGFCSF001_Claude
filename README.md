@@ -51,3 +51,9 @@ node tools/tune.js 14         # 角色平衡搜尋
 - 平衡數值只以 CPU 對戰調整（各角色約 41–54%），**尚無真人試玩**。
 
 競品比較見 [docs/research.md](docs/research.md)。網頁模擬器核心為 [jsnes](https://github.com/bfirsh/jsnes)（Apache-2.0，授權檔在 `docs/demo/`）。
+
+## 版權與授權
+Copyright (C) 2026 YuLiangSun
+
+以 [GPL-3.0](LICENSE) 授權；依第 7(b) 條附加署名要求：散布或修改版本須保留「Copyright (C) 2026 YuLiangSun」，詳見 [NOTICE](NOTICE)。
+第三方元件 jsnes 維持其原授權（Apache-2.0）。
