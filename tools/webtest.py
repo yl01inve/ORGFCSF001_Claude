@@ -1,7 +1,7 @@
 import subprocess, time, pathlib, sys
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8765', '-d', str(root/'web')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8765', '-d', str(root/'docs/demo')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     time.sleep(1)
     with sync_playwright() as p:

@@ -7,7 +7,8 @@
 
 ## 遊玩
 - ROM：`zankon.nes`
-- 網頁版：`python3 -m http.server -d web 8000`，開啟 http://localhost:8000
+- **線上試玩：https://yl01inve.github.io/ORGFCSF001_Claude/demo/**
+- 本機網頁版：`python3 -m http.server -d docs/demo 8000`（本機）
 
 模式：1P 對 CPU（三段難度）、雙人對打、**雙 CPU 對打**。標題閒置約 13 秒進入自動展示。
 
@@ -33,7 +34,7 @@
 需要 cc65、Python 3 + Pillow、Noto Serif CJK 字型（產生標題漢字）、Node.js。
 ```
 npm install
-make                      # 產生 zankon.nes 並複製到 web/
+make                      # 產生 zankon.nes 並複製到 docs/demo/
 make test                 # jsnes：招式、格擋、勝負顯示、聲音、16 組 CPU 對戰、掉幀
 python3 tools/crosscheck.py   # cynes（pip install cynes）：第二模擬器、暫停、自動展示
 python3 tools/webtest.py      # Playwright：網頁版
@@ -46,4 +47,4 @@ node tools/tune.js 14         # 角色平衡搜尋
 - 動畫格數少：走路 3 格，攻擊多為 2–3 個姿勢。場景只有一張（三種配色），不捲動。
 - 平衡數值只以 CPU 對戰調整（各角色約 41–54%），**尚無真人試玩**。
 
-競品比較見 [docs/research.md](docs/research.md)。網頁模擬器核心為 [jsnes](https://github.com/bfirsh/jsnes)（Apache-2.0，授權檔在 `web/`）。
+競品比較見 [docs/research.md](docs/research.md)。網頁模擬器核心為 [jsnes](https://github.com/bfirsh/jsnes)（Apache-2.0，授權檔在 `docs/demo/`）。
