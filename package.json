@@ -1,0 +1,7 @@
+{
+  "name": "zankon",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "node tools/test.js" },
+  "devDependencies": { "jsnes": "3.1.0" }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斬魂 ZANKON — FC 網頁模擬器</title>
+<style>
+body{margin:0;background:#111;color:#ddd;font:14px/1.6 system-ui,sans-serif;text-align:center}
+canvas{width:min(96vw,768px);aspect-ratio:256/240;image-rendering:pixelated;background:#000}
+button{font:inherit;margin:3px;padding:8px 14px;background:#333;color:#eee;border:1px solid #666;border-radius:6px;touch-action:none;user-select:none}
+#touch{display:none;justify-content:space-between;max-width:768px;margin:auto;padding:0 8px}@media(pointer:coarse){#touch{display:flex}}
+#touch button{width:56px;height:56px;padding:0}
+</style>
+<h2>斬魂 ZANKON <small>NROM / Mapper 0</small></h2>
+<div><button data-mode="0">1P 對 CPU</button><button data-mode="1">雙人對打</button><button data-mode="2">雙 CPU 觀戰</button>
+<button id="snd">聲音：關</button><button id="full">全螢幕</button></div>
+<canvas id="c" width="256" height="240"></canvas>
+<div id="touch"><div><button data-k="up">↑</button><br><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div>
+<div><button data-k="select">SEL</button><button data-k="start">START</button><br><button data-k="b">B</button><button data-k="a">A</button></div></div>
+<p>1P：WASD 移動，J = B，K = A　　2P：方向鍵移動，數字鍵盤 1 = B、2 = A（或 , .）<br>
+Enter = START，Shift = SELECT　　支援手把　　<a href="zankon.nes" style="color:#fc6">下載 .nes</a></p>
+<script src="jsnes.min.js"></script>
+<script>
+const ctx = document.getElementById('c').getContext('2d'), img = ctx.createImageData(256, 240), px = new Uint32Array(img.data.buffer);
+let audio = null, muted = true; const ring = new Float32Array(16384); let wr = 0, rd = 0;
+const nes = new jsnes.NES({
+  onFrame: f => { for (let i = 0; i < 61440; i++) px[i] = 0xff000000 | f[i]; },
+  onAudioSample: (l, r) => { if (audio) { ring[wr] = (l + r) / 2; wr = (wr + 1) & 16383; } },
+  sampleRate: 44100 });
+const B = { a: 0, b: 1, select: 2, start: 3, up: 4, down: 5, left: 6, right: 7 };
+const keys = { KeyW: [1, 'up'], KeyS: [1, 'down'], KeyA: [1, 'left'], KeyD: [1, 'right'], KeyJ: [1, 'b'], KeyK: [1, 'a'], Enter: [1, 'start'],
+  ShiftLeft: [1, 'select'], ShiftRight: [1, 'select'], ArrowUp: [2, 'up'], ArrowDown: [2, 'down'], ArrowLeft: [2, 'left'], ArrowRight: [2, 'right'],
+  Numpad1: [2, 'b'], Numpad2: [2, 'a'], Comma: [2, 'b'], Period: [2, 'a'] };
+const set = (p, k, on) => on ? nes.buttonDown(p, B[k]) : nes.buttonUp(p, B[k]);
+for (const ev of ['keydown', 'keyup']) addEventListener(ev, e => { const m = keys[e.code]; if (m) { e.preventDefault(); set(m[0], m[1], ev === 'keydown'); } });
+for (const b of document.querySelectorAll('[data-k]')) {
+  b.onpointerdown = e => { b.releasePointerCapture?.(e.pointerId); set(1, b.dataset.k, true); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => set(1, b.dataset.k, false);
+}
+const padState = [{}, {}];
+function gamepads() {
+  [...(navigator.getGamepads?.() || [])].filter(Boolean).slice(0, 2).forEach((g, i) => {
+    const d = n => !!g.buttons[n]?.pressed;
+    const now = { a: d(1), b: d(0), select: d(8), start: d(9), up: d(12) || g.axes[1] < -.5, down: d(13) || g.axes[1] > .5, left: d(14) || g.axes[0] < -.5, right: d(15) || g.axes[0] > .5 };
+    for (const k in now) if (now[k] !== !!padState[i][k]) set(i + 1, k, now[k]);
+    padState[i] = now;
+  });
+}
+let rom = null, ready = false;
+function step(n) { for (let i = 0; i < n; i++) nes.frame(); }
+function tap(k) { set(1, k, true); step(3); set(1, k, false); step(3); }
+// Mode buttons drive the real title menu through the controller, exactly as a player would.
+function start(mode) {
+  ready = false; nes.loadROM(rom); step(30);
+  for (let i = 0; i < mode; i++) tap('down');
+  tap('start'); step(10);
+  if (mode === 2) { for (let i = Math.random() * 4 | 0; i > 0; i--) tap('right'); for (let i = Math.random() * 4 | 0; i > 0; i--) tap('down'); tap('start'); }
+  ready = true;
+}
+for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => { if (rom) start(+b.dataset.mode); b.blur(); };
+document.getElementById('full').onclick = () => document.getElementById('c').requestFullscreen?.();
+document.getElementById('snd').onclick = e => {
+  if (!audio) {
+    audio = new AudioContext({ sampleRate: 44100 });
+    const node = audio.createScriptProcessor(1024, 0, 1);
+    node.onaudioprocess = ev => { const o = ev.outputBuffer.getChannelData(0);
+      if (((wr - rd) & 16383) > 6000) rd = (wr - 2048) & 16383;
+      for (let i = 0; i < o.length; i++) { if (rd !== wr) { o[i] = ring[rd]; rd = (rd + 1) & 16383; } else o[i] = 0; } };
+    node.connect(audio.destination);
+  }
+  muted = !muted; muted ? audio.suspend() : audio.resume(); e.target.textContent = '聲音：' + (muted ? '關' : '開'); e.target.blur();
+};
+let last = performance.now(), acc = 0; const FRAME = 1000 / 60.0988;
+function loop(t) {
+  acc = Math.min(acc + t - last, 100); last = t; gamepads();
+  while (acc >= FRAME) { if (ready) nes.frame(); acc -= FRAME; }
+  ctx.putImageData(img, 0, 0); requestAnimationFrame(loop);
+}
+fetch('zankon.nes').then(r => r.arrayBuffer()).then(buf => {
+  rom = Array.from(new Uint8Array(buf), c => String.fromCharCode(c)).join(''); nes.loadROM(rom); ready = true; requestAnimationFrame(loop);
+});
+</script></html>
