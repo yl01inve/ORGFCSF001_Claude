@@ -3,7 +3,7 @@
 任天堂紅白機原創刀劍對戰遊戲。**NROM / Mapper 0**：32KB PRG + 8KB CHR-ROM，無 mapper、無擴充音源、無卡帶 RAM。
 本專案是「不用特殊晶片」的對照組。
 
-![標題](docs/title.png) ![對戰](docs/fight.png)
+![標題](docs/title.png) ![選人](docs/select.png) ![對戰](docs/fight.png)
 
 ## 遊玩
 - ROM：`zankon.nes`
@@ -23,12 +23,14 @@
 | 居合突進 | 按下，接著 後+B |
 | 超必殺 | 怒氣全滿時 A+B |
 
-選角：左右選自己；1P／觀戰模式用上下選對手；SELECT 切難度；B 返回。START 暫停，暫停中按 SELECT 回標題。
+選角（四人立繪）：左右選自己；1P／觀戰模式用上下選對手；雙人模式上下換列；SELECT 切難度；B 返回。場景依 2P（對手）角色決定。START 暫停，暫停中按 SELECT 回標題。
 網頁鍵盤：1P = WASD + J(B) K(A)；2P = 方向鍵 + 數字鍵 1(B) 2(A)；Enter = START，Shift = SELECT。
 
 ## 內容
 4 名原創角色（HAYATO 太刀、SHIZUKA 薙刀、KAGE 小太刀、GOUKI 大太刀），刀長、速度、傷害、劍氣速度不同；
-拚刀、下段／空中判定、擊倒、怒氣、三戰兩勝、黃昏／夜／雪三種配色、DPCM 打擊與金屬聲。
+拚刀、下段／空中判定、擊倒、怒氣、三戰兩勝、DPCM 打擊與金屬聲。
+角色專屬場景：HAYATO 富士朝陽與櫻、SHIZUKA 紅葉寺門、KAGE 月下竹林、GOUKI 雷雨荒山。
+選人畫面用 sprite 0 在畫面中途切換圖塊表，以便在 8KB CHR 內放下四張立繪。
 
 ## 建置與測試
 需要 cc65、Python 3 + Pillow、Noto Serif CJK 字型（產生標題漢字）、Node.js。
@@ -44,7 +46,7 @@ node tools/tune.js 14         # 角色平衡搜尋
 ## 已知限制
 - **未在實機測試**，只用 jsnes、cynes 驗證。
 - **有閃爍**：抽樣 CPU 對戰中約 9% 的精靈掃描線超過 8 個，約 45% 的畫面至少有一條；以輪替繪製順序分攤。
-- 動畫格數少：走路 3 格，攻擊多為 2–3 個姿勢。場景只有一張（三種配色），不捲動。
+- 動畫格數少：走路 3 格，攻擊多為 2–3 個姿勢。場景為靜態畫面，不捲動。
 - 平衡數值只以 CPU 對戰調整（各角色約 41–54%），**尚無真人試玩**。
 
 競品比較見 [docs/research.md](docs/research.md)。網頁模擬器核心為 [jsnes](https://github.com/bfirsh/jsnes)（Apache-2.0，授權檔在 `docs/demo/`）。

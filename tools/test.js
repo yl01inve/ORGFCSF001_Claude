@@ -15,6 +15,13 @@ function start(modeDowns, c1 = 0, c2 = 1) {
 for (const [n, name] of [[0, '1P vs CPU'], [1, '1P vs 2P'], [2, 'CPU vs CPU']]) {
   const e = start(n); ok(e.get('gstate') === 3 && e.get('mode') === n, name + ' reaches fight');
 }
+{ // select screen: 2P moves on the grid with up/down, and a finished match returns to it
+  const e = boot(); e.run(30); e.tap('down'); e.tap('start'); e.run(10);
+  e.tap('down'); e.tap('down', 2); e.tap('right', 2);
+  ok(e.get('pchar') === 2 && e.get('pchar', 1) === 0, '2P grid: up/down changes row');
+  e.tap('start'); e.run(130); e.set('pwins', 1); e.set('hp', 0, 1); e.run(300); e.tap('start'); e.run(20);
+  ok(e.get('gstate') === 1, 'match end returns to the select screen');
+}
 // every player move, in 2P mode so the opponent is passive
 function move(name, inputs, gap, check) {
   const e = start(1); e.set('px', 100); e.set('px', 100 + gap, 1);

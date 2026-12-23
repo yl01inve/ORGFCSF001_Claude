@@ -16,6 +16,8 @@ button{font:inherit;margin:3px;padding:8px 14px;background:#333;color:#eee;borde
 <div><button data-k="select">SEL</button><button data-k="start">START</button><br><button data-k="b">B</button><button data-k="a">A</button></div></div>
 <p>1P：WASD 移動，J = B，K = A　　2P：方向鍵移動，數字鍵盤 1 = B、2 = A（或 , .）<br>
 Enter = START，Shift = SELECT　　支援手把　　<a href="zankon.nes" style="color:#fc6">下載 .nes</a></p>
+<p>選人畫面：左右選角色（雙人模式上下換列；單人／觀戰模式上下選對手），START 開戰，B 返回。<br>
+四名角色各有專屬場景，依 2P（對手）角色決定。</p>
 <script src="jsnes.min.js"></script>
 <script>
 const ctx = document.getElementById('c').getContext('2d'), img = ctx.createImageData(256, 240), px = new Uint32Array(img.data.buffer);
@@ -73,7 +75,7 @@ function loop(t) {
   while (acc >= FRAME) { if (ready) nes.frame(); acc -= FRAME; }
   ctx.putImageData(img, 0, 0); requestAnimationFrame(loop);
 }
-fetch('zankon.nes').then(r => r.arrayBuffer()).then(buf => {
+fetch('zankon.nes', { cache: 'no-cache' }).then(r => r.arrayBuffer()).then(buf => {
   rom = Array.from(new Uint8Array(buf), c => String.fromCharCode(c)).join(''); nes.loadROM(rom); ready = true; requestAnimationFrame(loop);
 });
 </script></html>

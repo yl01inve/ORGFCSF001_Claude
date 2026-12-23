@@ -65,6 +65,7 @@ F_AIR=$40
 frame:     .res 1
 nmi_ready: .res 1
 ppumask_v: .res 1
+ppuctrl_v: .res 1      ; $90: background uses table 1; $80: table 0 (top of the select screen)
 shake:     .res 1
 rng:       .res 2
 ptr:       .res 2
@@ -177,12 +178,18 @@ reset:
   sta level
   sta pchar+1
   jsr sound_init
+  lda #%10010000
+  sta ppuctrl_v
   jsr goto_title
 
 main_loop:
 : lda nmi_ready
   bne :-
-  jsr read_pads
+  lda gstate
+  cmp #G_SELECT
+  bne :+
+  jsr split_select
+: jsr read_pads
   jsr rand
   lda #0
   sta vlen
@@ -198,8 +205,12 @@ main_loop:
   rti                       ; jump table dispatch
 after_state:
   lda gstate
-  beq :+
-  jsr draw_all
+  beq :++
+  cmp #G_SELECT
+  bne :+
+  jsr draw_select
+  jmp @done
+: jsr draw_all
   jmp @done
 : jsr draw_title
 @done:
@@ -244,7 +255,7 @@ nmi:
   lda #0
   sta vbuf
   bit $2002
-  lda #%10010000
+  lda ppuctrl_v
   sta $2000
   lda #0
   sta $2005
@@ -261,6 +272,11 @@ nmi:
   lda #0
   sta nmi_ready
 @audio:
+  lda ppumask_v            ; never touch the PPU while a screen is loading
+  beq :+
+  lda ppuctrl_v            ; also on lag frames, so the split starts from the right table
+  sta $2000
+:
   inc frame
   jsr sound_tick
   pla
@@ -367,7 +383,21 @@ screen_on:
   sta vbuf
   lda #%00011110
   sta ppumask_v
-  lda #%10010000
+  lda ppuctrl_v
+  sta $2000
+  rts
+split_select:              ; wait for sprite 0 on the divider, then show table 1 below it
+: bit $2002                ; flag from the previous frame clears on the pre-render line
+  bvs :-
+  ldx #0
+  ldy #16                  ; timeout, so a missed hit cannot hang the game
+: bit $2002
+  bvs :+
+  dex
+  bne :-
+  dey
+  bne :-
+: lda #%10010000
   sta $2000
   rts
 load_nametable:            ; (ptr) -> $2000
@@ -386,23 +416,19 @@ load_nametable:            ; (ptr) -> $2000
   dex
   bne :-
   rts
-load_palettes:             ; uses round (stage variant) and pchar
-  bit $2002
-  lda #$3F
-  sta $2006
-  lda #0
-  sta $2006
-  lda round
-: cmp #3
-  bcc :+
-  sbc #3
-  bcs :-
-: asl
+load_palettes:             ; uses the stage owner, pchar+1
+  lda pchar+1
+  asl
   asl
   asl
   asl
   tax
   ldy #16
+  bit $2002
+  lda #$3F
+  sta $2006
+  lda #0
+  sta $2006
 : lda bg_pals,x
   sta $2007
   inx
@@ -435,10 +461,13 @@ cloth:                     ; A = cloth colour of fighter X
   bne :+
   lda #$14                 ; mirror match: second player in purple
 : rts
-bg_pals:
-  .byte $0F,$30,$16,$27, $0F,$14,$26,$37, $0F,$07,$16,$27, $0F,$07,$17,$27   ; dusk
-  .byte $0F,$30,$16,$27, $0F,$02,$12,$30, $0F,$0C,$15,$25, $0F,$0C,$1C,$2C   ; night
-  .byte $0F,$30,$16,$27, $0F,$00,$10,$30, $0F,$07,$16,$30, $0F,$00,$10,$30   ; snow
+bg_pals:                   ; one set per stage: HUD, sky/scenery, railing, ground
+  .byte $0F,$30,$16,$27, $0F,$07,$16,$37, $0F,$07,$17,$27, $0F,$07,$17,$27   ; HAYATO: sunrise
+  .byte $0F,$30,$16,$27, $0F,$07,$16,$27, $0F,$06,$16,$37, $0F,$2D,$00,$10   ; SHIZUKA: maples
+  .byte $0F,$30,$16,$27, $0F,$0B,$1B,$38, $0F,$0B,$09,$19, $0F,$0B,$08,$18   ; KAGE: bamboo
+  .byte $0F,$30,$16,$27, $0F,$04,$13,$30, $0F,$07,$2D,$00, $0F,$07,$2D,$00   ; GOUKI: storm
+select_pals:               ; one per portrait: ink, cloth, skin, white
+  .byte $0F,$12,$36,$30, $0F,$16,$36,$30, $0F,$1A,$36,$30, $0F,$00,$36,$30
 spr_pals:
   .byte $0F,$0F,$10,$30, $0F,$16,$27,$30
 
@@ -452,6 +481,8 @@ goto_title:
   sta idle_t
   sta idle_t+1
   sta round
+  lda #%10010000
+  sta ppuctrl_v
   lda #<nt_title
   sta ptr
   lda #>nt_title
@@ -550,14 +581,50 @@ goto_select:
   sta round
   sta demo
   jsr reset_fighters
-  jsr load_stage
-  jsr screen_on
-  rts
-load_stage:
-  lda #<nt_stage
+  lda #<nt_select
   sta ptr
-  lda #>nt_stage
+  lda #>nt_select
   sta ptr+1
+  jsr load_nametable
+  bit $2002
+  lda #$3F
+  sta $2006
+  lda #0
+  sta $2006
+  ldx #0
+: lda select_pals,x
+  sta $2007
+  inx
+  cpx #16
+  bne :-
+  ldx #0
+: lda select_cursor_pals,x
+  sta $2007
+  inx
+  cpx #16
+  bne :-
+  jsr draw_select          ; sprite 0 must be in OAM before the first split
+  lda #0
+  sta $2003
+  lda #>$0200
+  sta $4014
+  lda #%10000000
+  sta ppuctrl_v
+: bit $2002                ; switch rendering on inside vblank
+  bpl :-
+  jmp screen_on
+select_cursor_pals:        ; sprite palettes: 1P gold, 2P cyan
+  .byte $0F,$0F,$10,$28, $0F,$0F,$10,$2C, $0F,$0F,$10,$30, $0F,$0F,$10,$30
+load_stage:                ; the stage belongs to the second fighter (the challenger's opponent)
+  lda pchar+1
+  asl
+  tax
+  lda stage_tbl,x
+  sta ptr
+  lda stage_tbl+1,x
+  sta ptr+1
+  lda #%10010000
+  sta ppuctrl_v
   jsr load_nametable
   jmp load_palettes
 
@@ -576,6 +643,19 @@ st_select:
   ldx #1
   lda padnew+1
   jsr pick_lr
+  ldx #1
+: lda padnew,x
+  and #BTN_UP|BTN_DOWN
+  beq :+
+  lda pchar,x
+  eor #2
+  sta pchar,x
+  stx tmp+3
+  lda #2
+  jsr sfx
+  ldx tmp+3
+: dex
+  bpl :--
   jmp @lvl
 @solo:
   ldx #1
@@ -607,34 +687,102 @@ st_select:
   beq :+
   jsr new_match
   jmp after_state
-: ; palette + names
-  lda frame
-  and #3
-  bne @hud
-  jsr queue_cloth
-  jmp @end
-@hud:
+: lda mode                ; difficulty / hint line under the portraits
   cmp #1
-  bne :+
-  jsr queue_names
-  jmp @end
-: cmp #2
-  bne :+
-  jmp @end
-: ldx #MSG_CHOOSE
-  lda mode
-  cmp #1
-  beq :+
+  beq @start
   lda frame
   and #64
-  bne :+
+  bne @start
   lda #MSG_LEVEL
   clc
   adc level
   tax
-: jsr queue_msg
-@end:
+  bne @msg
+@start:
+  ldx #MSG_CHOOSE
+@msg:
+  jsr queue_msg
+  lda #$23                 ; move the message to row 25
+  sta vbuf
+  lda #$28
+  sta vbuf+1
   jmp after_state
+
+draw_select:
+  jsr oam_clear
+  ; sprite 0: hidden behind the divider, times the CHR table switch
+  lda #87
+  sta $0200
+  lda #1
+  sta $0201
+  lda #$20
+  sta $0202
+  lda #124
+  sta $0203
+  lda #4
+  sta oam_i
+  lda #0
+  sta m_face
+  sta m_pal
+  ldx #1
+@player:
+  stx tmp+3
+  ldy pchar,x
+  lda cur_x,y
+  sta m_ox
+  lda cur_y,y
+  sec
+  sbc #1
+  sta m_oy
+  stx m_pal
+  ; player number above the portrait: 1P left, 2P right
+  lda #248
+  sta m_dy
+  lda #0
+  cpx #0
+  beq :+
+  lda #40
+: sta m_dx
+  lda #DIGIT1
+  cpx #0
+  beq :+
+  lda #DIGIT2
+: sta m_tile
+  lda #0
+  sta m_attr
+  jsr emit
+  ; four corners, pulsing; the players alternate so both show on the same portrait
+  txa
+  asl
+  asl
+  asl
+  asl
+  eor frame
+  and #16
+  beq @next
+  ldy #3
+@corner:
+  sty tmp+1
+  lda corner_dx,y
+  sta m_dx
+  lda corner_dy,y
+  sta m_dy
+  lda corner_attr,y
+  sta m_attr
+  lda #CORNER
+  sta m_tile
+  jsr emit
+  ldy tmp+1
+  dey
+  bpl @corner
+@next:
+  ldx tmp+3
+  dex
+  bpl @player
+  rts
+corner_dx:   .byte 254, 42, 254, 42
+corner_dy:   .byte 254, 254, 50, 50
+corner_attr: .byte $00, $40, $80, $C0
 
 pick_lr:                   ; A = pad bits, X = fighter
   and #BTN_LEFT|BTN_RIGHT
@@ -652,30 +800,6 @@ pick_lr:                   ; A = pad bits, X = fighter
   jsr sfx
   ldx tmp+3
 @no:
-  rts
-
-queue_cloth:
-  ldx #1
-: stx tmp+3
-  jsr cloth
-  sta msgbuf
-  lda #<msgbuf
-  sta ptr
-  lda #>msgbuf
-  sta ptr+1
-  lda #1
-  sta tmp
-  lda tmp+3
-  asl
-  asl
-  clc
-  adc #$12
-  tay
-  lda #$3F
-  jsr vpush
-  ldx tmp+3
-  dex
-  bpl :-
   rts
 
 queue_names:
@@ -726,9 +850,15 @@ queue_row8:
   ldy #$08
   jmp vpush
 queue_clear_msg:
-  lda #<(nt_stage+8*32+8)
+  lda pchar+1
+  asl
+  tax
+  lda stage_tbl,x
+  clc
+  adc #<(8*32+8)
   sta ptr
-  lda #>(nt_stage+8*32+8)
+  lda stage_tbl+1,x
+  adc #>(8*32+8)
   sta ptr+1
   jmp queue_row8
 
